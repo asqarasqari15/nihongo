@@ -31,6 +31,8 @@ body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif
   padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 .jp{font-family:var(--jp)}
+rt{font-family:-apple-system,system-ui,sans-serif;font-size:max(11px,.3em);font-weight:600;color:var(--accent);letter-spacing:0}
+ruby{ruby-align:center}
 header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--top) + 10px) 16px 10px;
   display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 header h1{font-size:19px;margin:0;flex:1;letter-spacing:.2px}
@@ -231,6 +233,18 @@ function romaji(str){
     out+=r;
   }
   return out;
+}
+// Romaji di atas setiap huruf (ruby). full = romaji utuh kata (untuk partikel は→wa, を→o, へ→e).
+function moras(w){const g=[];for(const c of w){if(g.length&&/[ぁぃぅぇぉゃゅょァィゥェォャュョ]/.test(c))g[g.length-1]+=c;else g.push(c)}return g}
+function rubyKana(w,full){
+  const g=moras(w), L=g.map(x=>romaji(x)), o=(full||'').replace(/\s/g,'');
+  g.forEach((x,k)=>{const h=toHira(x);
+    if(h==='っ')L[k]=(L[k+1]||'').startsWith('ch')?'t':(L[k+1]||'')[0]||'';
+    if(h==='ー')L[k]=((L[k-1]||'').match(/[aiueo]$/)||['-'])[0]});
+  let p=0;
+  L.forEach((r,k)=>{const h=toHira(g[k]),alt={は:'wa',を:'o',へ:'e'}[h];
+    if(o&&!o.startsWith(r,p)&&alt&&o.startsWith(alt,p))L[k]=alt; p+=L[k].length});
+  return g.map((x,k)=>/^[ぁ-ゖァ-ヺー]+$/.test(x)?`<ruby>${x}<rt class="rmj">${L[k]}</rt></ruby>`:x).join('');
 }
 const fmtKun=s=>s.replace(/\.([^、]+)/g,'($1)');   // た.べる -> た(べる)
 
@@ -850,8 +864,8 @@ function openDetail(id){
       <button class="iconbtn" data-say="${esc(e.r||toHira(e.w))}" aria-label="Putar suara">${ICON_SPK}</button></div>`).join('')
     :'<p class="small">Huruf ini jarang dipakai dalam kosakata sehari-hari.</p>';
   const head=i.type==='v'
-    ?`<div class="big" style="font-size:${jpSize(i.ch,96)}px">${i.ch}</div>
-      ${i.rd!==i.ch?`<div class="meaning jp" style="font-size:22px">${i.rd}</div>`:''}
+    ?`<div class="big" style="font-size:${jpSize(i.ch,96)}px">${i.rd===i.ch?rubyKana(i.ch,i.r):i.ch}</div>
+      ${i.rd!==i.ch?`<div class="meaning jp" style="font-size:26px">${rubyKana(i.rd,i.r)}</div>`:''}
       <div class="bigr rmj">${i.r}</div><div class="meaning"><b>${esc(i.m)}</b></div>
       <p class="small" style="text-align:center">Kategori: ${i.cat} · Target hari ini: ${dailyIds().length}/${GOAL}</p>`
     :i.type==='j'
@@ -1185,8 +1199,8 @@ function startFC(){
   if(!cards.length){toast('Tidak ada kartu untuk filter ini.');renderPractice();return}
   let n=0;
   const face=(i)=>i.m?`${esc(i.m)}`:`<span style="font-size:44px">${i.r}</span><div class="small">${esc(meaningOf(i)?'contoh: '+meaningOf(i):'')}</div>`;
-  const back=(i)=>`<div class="jp" style="font-size:${jpSize(i.ch,84)}px;line-height:1.1">${i.ch}</div>
-    ${i.type==='v'?`${i.rd!==i.ch?`<div class="jp" style="font-size:20px">${i.rd}</div>`:''}
+  const back=(i)=>`<div class="jp" style="font-size:${jpSize(i.ch,84)}px;line-height:1.1">${i.type==='v'&&i.rd===i.ch?rubyKana(i.ch,i.r):i.ch}</div>
+    ${i.type==='v'?`${i.rd!==i.ch?`<div class="jp" style="font-size:26px">${rubyKana(i.rd,i.r)}</div>`:''}
       <div style="font-size:22px;font-weight:700;color:var(--accent)">${i.r}</div><div style="font-size:20px;font-weight:700">${esc(i.m)}</div>`
     :i.type==='j'?`<div style="font-size:20px;font-weight:700">${esc(i.m)}</div>
       <div class="jp small">音 ${i.on} · 訓 ${i.kun?fmtKun(i.kun):'—'}</div><div class="small">${romaji(i.on).toLowerCase()}${i.kun?' · '+romaji(fmtKun(i.kun)):''}</div>`
