@@ -511,7 +511,7 @@ const VOCAB_RAW={
   ['林檎','りんご','apel'],['バナナ','','pisang'],['みかん','','jeruk mandarin'],['桃','もも','persik'],['葡萄','ぶどう','anggur (buah)'],['ジュース','','jus'],['お酒','おさけ','minuman beralkohol'],['ビール','','bir'],['氷','こおり','es']],
  'Ungkapan Berguna':[['お願いします','おねがいします','tolong / mohon'],['どうぞ','','silakan'],['どうも','','terima kasih (singkat)'],['分かりました','わかりました','baik, saya mengerti'],['分かりません','わかりません','saya tidak mengerti'],
   ['もう一度','もういちど','sekali lagi'],['ちょっと待って','ちょっとまって','tunggu sebentar'],['おめでとう','','selamat! (ucapan)'],['お疲れ様です','おつかれさまです','terima kasih atas kerja kerasnya'],['失礼します','しつれいします','permisi (masuk/pamit)'],
-  ['いらっしゃいませ','','selamat datang (di toko)'],['お元気ですか','おげんきですか','apa kabar?'],['気をつけて','きをつけて','hati-hati'],['頑張って','がんばって','semangat!'],['助けて','たすけて','tolong! (darurat)'],['いくらですか','','berapa harganya?'],
+  ['いらっしゃいませ','','selamat datang (di toko)'],['お元気ですか','おげんきですか','apa kabar?'],['気をつけて','きをつけて','hati-hati','ki o tsukete'],['頑張って','がんばって','semangat!'],['助けて','たすけて','tolong! (darurat)'],['いくらですか','','berapa harganya?'],
   ['これをください','','saya minta ini','kore o kudasai'],['トイレはどこですか','','toilet di mana?','toire wa doko desu ka'],['久しぶり','ひさしぶり','lama tidak bertemu'],['なるほど','','oh, begitu'],['いってらっしゃい','','hati-hati di jalan'],['おかえりなさい','','selamat datang kembali (di rumah)']]};
 const VOCAB=Object.entries(VOCAB_RAW).flatMap(([cat,list])=>list.map(([w,rd,m,r])=>
   ({id:'v:'+w,type:'v',ch:w,rd:rd||w,r:r||romaji(rd||w),m,cat,ex:[]})));
