@@ -1,0 +1,37 @@
+Komponen pihak ketiga di folder ini
+
+Berkas                            Asal                                                    Lisensi
+paddleocr.mjs                     npm paddleocr 1.2.1 (dist/index.mjs), x3zvawq           MIT
+ort.mjs, ort.wasm.gz              npm onnxruntime-web 1.31.1, Microsoft Corporation       MIT
+                                  (dist/ort.wasm.bundle.min.mjs dan
+                                  dist/ort-wasm-simd-threaded.wasm yang dikompres gzip)
+zxing/                            npm zxing-wasm 3.1.9, (c) 2023 Ze-Zheng Wu              MIT
+                                  memuat zxing-cpp, https://github.com/zxing-cpp/zxing-cpp Apache-2.0
+det.onnx, rec.onnx, kamus.json    PP-OCRv6 small, PaddlePaddle Authors, lewat npm         Apache-2.0
+                                  @img-text-selection/model-ppocrv6-small 1.1.0
+
+DIUBAH: det.onnx, rec.onnx, dan kamus.json diubah dari aslinya dengan pangkas.py: huruf di luar bahasa Jepang dibuang
+dan bobot disimpan sebagai float16. Berkas lain tidak diubah. Teks Apache-2.0 ada di APACHE-2.0.txt.
+Pemberitahuan pihak ketiga ONNX Runtime: ThirdPartyNotices.txt di https://github.com/microsoft/onnxruntime
+
+------------------------------------------------------------------------------------------------------------------------
+Lisensi MIT untuk paddleocr (x3zvawq), onnxruntime-web (Copyright (c) Microsoft Corporation),
+dan zxing-wasm (Copyright (c) 2023 Ze-Zheng Wu)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

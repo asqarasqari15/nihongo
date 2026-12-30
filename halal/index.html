@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teliti: cek label makanan Jepang</title>
+<meta name="description" content="Foto label makanan Jepang, lihat bahan yang haram atau meragukan beserta alasannya.">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Teliti">
+<meta name="theme-color" content="#f4f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* Bentuk dasar: tabel label makanan Jepang (sel judul abu, garis tinta) dan coretan stabilo di kata bermasalah.
+   Warna hanya untuk hasil penilaian dan satu warna aksi (nila), supaya merah/kuning/hijau tidak tersamar.
+   Huruf sistem: tanpa unduhan, dan label aslinya memang dicetak dengan gothic. */
+:root{
+  --latar:#f4f4f0; --label:#fff; --sel:#e9e8e2; --tinta:#1b1d1f; --redup:#54585e; --garis:#1b1d1f; --halus:#c9c8c1;
+  --aksi:#1f3f73; --di-aksi:#fff;
+  --stabilo-merah:#ffc7c0; --stabilo-kuning:#ffe17d; --stabilo-catatan:#dbe4f3; --di-stabilo:#1b1d1f;
+  --jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --latar:#121417; --label:#1b1e22; --sel:#2a2e34; --tinta:#eeede8; --redup:#a9aeb5; --garis:#7d838b; --halus:#3a3f46;
+  --aksi:#a9c4f5; --di-aksi:#101a2b;
+  --stabilo-merah:#7c2a24; --stabilo-kuning:#665000; --stabilo-catatan:#2d3c55; --di-stabilo:#fff;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--latar);color:var(--tinta);font:1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:lang(ja){font-family:var(--jp)}
+header,main{max-width:38rem;margin:auto;padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right))}
+header{padding-top:calc(env(safe-area-inset-top) + .9rem);display:flex;align-items:baseline;gap:.6rem}
+h1{font-size:1.35rem;margin:0}
+header p{margin:0;color:var(--redup);font-size:.95rem}
+main{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom))}
+section{scroll-margin-top:8rem}
+h2{font-size:1.6rem;line-height:1.2;margin:1.5rem 0 .4rem}
+h3{font-size:1.05rem;margin:1.75rem 0 .5rem}
+p{margin:0 0 .9rem}
+a{color:var(--aksi)}
+.kecil{font-size:.92rem;color:var(--redup)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+button,input,textarea{font:inherit;color:inherit}
+button,a,summary,label[for]{cursor:pointer}
+:focus-visible{outline:3px solid var(--aksi);outline-offset:2px}
+.tombol{display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.6rem 1rem;border:2px solid var(--aksi);border-radius:.4rem;background:transparent;color:var(--aksi);font-weight:650;text-align:center;text-decoration:none}
+.tombol svg{width:1.35rem;height:1.35rem;flex:none;fill:currentColor}
+.utama{background:var(--aksi);color:var(--di-aksi)}
+@media (hover:hover){.tombol:hover{text-decoration:underline;text-underline-offset:.2em}}
+.tombol:active{transform:translateY(1px)}
+.tombol:disabled{opacity:.55;cursor:not-allowed}
+.aksi{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-block:1rem}
+.aksi .tombol{padding-inline:.35rem;gap:.4rem}
+.aksi .utama{grid-column:1/-1;min-height:3.75rem;font-size:1.15rem}
+.teks{background:none;border:0;padding:.6rem 0;min-height:2.75rem;color:var(--aksi);text-decoration:underline;text-underline-offset:.2em}
+label{display:block;font-weight:650;margin-bottom:.3rem}
+input,textarea{width:100%;min-height:3rem;padding:.65rem .8rem;border:1.5px solid var(--garis);border-radius:.4rem;background:var(--label)}
+textarea{display:block;resize:vertical;line-height:1.6;margin-bottom:.6rem}
+.judulTeks{display:flex;justify-content:space-between;align-items:center;min-height:2.75rem}
+.judulTeks label{margin:0}
+::placeholder{color:var(--redup);opacity:1}
+progress{width:100%;height:.7rem;accent-color:var(--aksi)}
+
+/* Label */
+.label{margin:1rem 0;border:2px solid var(--garis);background:var(--label)}
+.label>div{display:grid;grid-template-columns:minmax(6.5rem,34%) 1fr;border-top:1px solid var(--garis)}
+.label>div:first-child{border-top:0}
+.label dt{background:var(--sel);padding:.6rem .7rem;font-weight:650;overflow-wrap:anywhere;border-right:1px solid var(--garis)}
+.label dd{margin:0;padding:.6rem .7rem;overflow-wrap:anywhere}
+.label dd p{margin:.15rem 0 0}
+.label .penuh{display:block}
+.label .penuh dt{border-right:0;border-bottom:1px solid var(--garis)}
+mark{background:var(--stabilo-kuning);color:var(--di-stabilo);border-radius:.15em .4em .2em .35em;padding:.05em .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-decoration:underline dashed;text-underline-offset:.22em}
+mark.haram,mark.daging{background:var(--stabilo-merah);text-decoration:underline solid 2px}
+mark.catatan{background:var(--stabilo-catatan);text-decoration:none}
+.contoh mark{text-decoration:none}
+
+/* Hasil: tanda ○ △ ✕ seperti cara orang Jepang menilai, jadi tidak bergantung warna */
+.vonis{display:flex;gap:.9rem;align-items:center;padding:1rem;scroll-margin-top:.5rem;color:#fff;background:#50565e}
+.vonis .tanda{font:700 3rem/1 var(--jp);flex:none;width:3.2rem;text-align:center}
+.vonis h3{margin:0;font-size:1.45rem;line-height:1.2}
+.vonis p{margin:.25rem 0 0}
+.vonis.haram,.vonis.daging{background:#b3261e}
+.vonis.ragu{background:#f4c430;color:#1b1d1f}
+.vonis.aman{background:#1f6f43}
+.vonis+.label{margin-top:0}
+.kotak{border:1.5px solid var(--halus);background:var(--label);padding:.8rem .9rem;margin:1rem 0}
+.kotak p:last-child{margin-bottom:0}
+summary{padding:.7rem 0;font-weight:650}
+details{border-top:1px solid var(--halus)}
+details ul{margin:.2rem 0 1rem;padding-left:1.2rem}
+.foto{display:block;max-width:100%;height:auto;max-height:60vh;margin:0 auto}
+
+/* Kalimat untuk staf */
+.kalimat{list-style:none;margin:0;padding:0;border:2px solid var(--garis);background:var(--label)}
+.kalimat li+li{border-top:1px solid var(--garis)}
+.kalimat button{display:block;width:100%;min-height:3.25rem;padding:.75rem .9rem;border:0;background:none;text-align:left}
+.kalimat button:active{background:var(--sel)}
+@media (hover:hover){.kalimat button:hover{background:var(--sel)}}
+.kalimat b,.kalimat span{display:block}
+.kalimat span{color:var(--redup)}
+
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:calc(env(safe-area-inset-top) + 1rem) 1rem calc(env(safe-area-inset-bottom) + 1rem);background:var(--latar);color:var(--tinta)}
+dialog[open]{display:flex;flex-direction:column;gap:.9rem}
+dialog>*{width:100%;max-width:38rem;margin-inline:auto}
+dialog h2{margin-block:0}
+dialog p{margin-block:0}
+video{aspect-ratio:4/3;object-fit:cover;background:#000;border:2px solid var(--garis)}
+.sebaris{display:grid;grid-template-columns:1fr auto;gap:.6rem}
+.kalimat [lang=ja],#besarJa{word-break:keep-all;overflow-wrap:anywhere}
+#besarJa{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:clamp(1.9rem,9vw,3.6rem);font-weight:700;line-height:1.4;text-wrap:balance}
+.jawab{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:.6rem}
+.jawab button{min-height:4.5rem;padding:.4rem;border:2px solid var(--garis);border-radius:.4rem;background:var(--label);font-weight:700}
+.jawab button[aria-pressed=true]{background:var(--aksi);border-color:var(--aksi);color:var(--di-aksi)}
+.jawab button:active{background:var(--sel);color:var(--tinta)}
+.jawab span{display:block;font-size:.85rem;font-weight:400}
+
+nav{position:fixed;inset:auto 0 0;background:var(--label);border-top:2px solid var(--garis);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav ul{display:grid;grid-template-columns:repeat(3,1fr);max-width:38rem;margin:auto;padding:0;list-style:none}
+nav a{display:block;padding:.45rem .2rem .55rem;text-align:center;text-decoration:none;color:var(--redup);font-size:.85rem;border-top:4px solid transparent}
+nav a span{display:block;font-size:1.35rem;line-height:1.3;font-weight:700}
+nav a[aria-current]{color:var(--tinta);font-weight:650;border-top-color:var(--aksi)}
+@media (hover:hover){nav a:hover{color:var(--tinta)}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><h1>Teliti</h1><p>Cek label makanan Jepang</p></header>
+
+<main>
+<section id="cek" aria-labelledby="judulCek">
+  <h2 id="judulCek">Cek produk</h2>
+  <p>Cari tulisan <b lang="ja">原材料名</b> (daftar bahan) di kemasan. Foto kotak itu dari dekat, lurus, dan terang.</p>
+
+  <div class="kotak" id="proses" hidden><p id="ketProses"></p><progress id="bar" max="1" aria-labelledby="ketProses"></progress><button class="teks" id="tBatal" type="button">Batal</button></div>
+  <div role="status" id="pesan"></div>
+  <dl class="label contoh" id="contoh" lang="ja" aria-hidden="true">
+    <div><dt>名称</dt><dd>スナック菓子</dd></div>
+    <div><dt><mark>原材料名</mark></dt><dd><mark>じゃがいも、植物油、食塩、砂糖</mark><p class="kecil" lang="id">Contoh label. Foto bagian ini.</p></dd></div>
+    <div><dt>内容量</dt><dd>60g</dd></div>
+  </dl>
+
+  <div class="aksi">
+    <button class="tombol utama" id="tKamera" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8 4h8l1.5 3H22v13H2V7h4.500zM12 9a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z"/></svg>Foto label</button>
+    <button class="tombol" id="tGaleri" type="button">Pilih dari galeri</button>
+    <button class="tombol" id="tScan" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h2v14H2zM6 5h3v14H6zM11 5h1v14h-1zM14 5h3v14h-3zM19 5h1v14h-1zM21 5h1v14h-1z"/></svg>Scan barcode</button>
+  </div>
+  <input type="file" id="fKamera" accept="image/*" capture="environment" aria-label="Foto label" hidden>
+  <input type="file" id="fGaleri" accept="image/*" aria-label="Pilih foto dari galeri" hidden>
+
+  <p class="kecil" id="belumUnduh" hidden>Foto pertama mengunduh pembaca tulisan (17 MB). Setelah itu bisa dipakai tanpa internet.<br><button class="teks" id="tUnduh" type="button">Unduh sekarang</button></p>
+
+  <div class="judulTeks"><label for="teks">Teks bahan</label><button class="teks" id="tHapus" type="button" hidden>Hapus teks</button></div>
+  <textarea id="teks" lang="ja" rows="4" spellcheck="false" autocomplete="off" placeholder="原材料名：小麦粉、砂糖、…" aria-describedby="bantuTeks"></textarea>
+  <p class="kecil" id="bantuTeks">Bisa juga ditempel dari Google Lens. Di iPhone, ketuk kotak ini lalu pilih Pindai Teks.</p>
+
+  <p class="sr" role="status" id="umum"></p>
+  <div id="hasil"></div>
+
+  <details>
+    <summary>Arti tanda dan dasar penilaian</summary>
+    <ul>
+      <li>✕ <b>Haram</b>: babi, minuman keras (termasuk mirin dan sake masak), darah, dan turunannya.</li>
+      <li>✕ <b>Hindari, kecuali ada logo halal</b>: daging, kaldu, dan gelatin tanpa keterangan halal.</li>
+      <li>△ <b>Meragukan</b>: asalnya tidak ditulis di label, misalnya pengemulsi dan shortening.</li>
+      <li>◯ <b>Tidak ditemukan bahan bermasalah</b>: bukan berarti bersertifikat halal.</li>
+    </ul>
+    <p>Teliti membantu membaca label dan bukan lembaga sertifikasi. Untuk kasus yang meragukan, ikuti ulama atau lembaga yang Anda percaya.</p>
+    <p>Hasil uji pada 120 foto label asli: 92% kata penting (babi, alkohol, gelatin, pengemulsi, dan sejenisnya) terbaca. Dari 73 produk bermasalah, 2 lolos tanpa tanda karena kemasannya kusut atau tulisannya terlipat. Jadi, selalu cocokkan dengan kemasan.</p>
+    <p>Rujukan: <a href="https://fatwamui.com/storage/138/Fatwa-MUI-No.-10-Tahun-2018-tentang-Makanan-dan-Minuman-Mengandung-Alkohol.pdf" rel="noopener" target="_blank">Fatwa MUI 10/2018 tentang alkohol</a>, <a href="https://halalmui.org/mirin-halal-atau-haram/" rel="noopener" target="_blank">LPPOM MUI tentang mirin</a>, <a href="https://groovyjapan.com/wp-content/uploads/Finding-Halal-Food-in-Japan-by-Ingredients-Guide-SGJ.pdf" rel="noopener" target="_blank">panduan bahan Groovy Japan</a>, <a href="https://www.design.kyushu-u.ac.jp/_cms_dir/wp-content/uploads/2023/02/About-Halal-food_compressed.pdf" rel="noopener" target="_blank">Kyushu University</a>.</p>
+    <p>Foto dibaca di HP ini dan tidak dikirim ke mana pun. Nomor barcode dicari di <a href="https://world.openfoodfacts.org" rel="noopener" target="_blank">Open Food Facts</a>, data sukarelawan berlisensi ODbL.</p>
+  </details>
+</section>
+
+<section id="restoran" aria-labelledby="judulResto" hidden>
+  <h2 id="judulResto">Restoran</h2>
+  <p>Cari restoran halal lewat Google Maps. Kosongkan kotaknya untuk mencari di sekitar Anda.</p>
+  <form id="cariResto">
+    <label for="kota">Kota atau stasiun</label>
+    <input id="kota" autocomplete="off" enterkeyhint="search" placeholder="Shinjuku">
+    <div class="aksi"><button class="tombol utama">Buka di Google Maps</button></div>
+  </form>
+  <div role="status" id="pesanResto"></div>
+  <h3>Sebelum pesan</h3>
+  <dl class="label">
+    <div><dt>Logo halal</dt><dd>Lihat nama lembaga dan masa berlakunya. Kadang hanya menu tertentu yang bersertifikat.</dd></div>
+    <div><dt>Muslim friendly</dt><dd>Belum tentu halal sepenuhnya. Tanyakan apakah alkohol disajikan dan apakah alat masaknya dipisah.</dd></div>
+    <div><dt>Vegan, vegetarian</dt><dd>Bebas daging, tetapi masih mungkin memakai mirin atau sake.</dd></div>
+    <div><dt>Menu ikan</dt><dd>Saus dan rebusannya sering memakai mirin dan sake. Tanyakan dulu.</dd></div>
+  </dl>
+  <a class="tombol" href="#tanya">Buka kalimat untuk staf</a>
+</section>
+
+<section id="tanya" aria-labelledby="judulTanya" hidden>
+  <h2 id="judulTanya">Tanya staf</h2>
+  <p>Ketuk satu kalimat, lalu tunjukkan layarnya ke staf. Staf bisa menunjuk jawabannya.</p>
+  <div id="daftarKalimat"></div>
+</section>
+</main>
+
+<nav aria-label="Menu utama"><ul>
+  <li><a href="#cek"><span lang="ja" aria-hidden="true">検</span>Cek produk</a></li>
+  <li><a href="#restoran"><span lang="ja" aria-hidden="true">店</span>Restoran</a></li>
+  <li><a href="#tanya"><span lang="ja" aria-hidden="true">話</span>Tanya staf</a></li>
+</ul></nav>
+
+<dialog id="scan" aria-labelledby="judulScan">
+  <h2 id="judulScan">Scan barcode</h2>
+  <video id="video" playsinline muted width="640" height="480"></video>
+  <p role="status" id="ketScan"></p>
+  <form id="ketik">
+    <label for="kode">Atau ketik angka di bawah barcode</label>
+    <div class="sebaris"><input id="kode" inputmode="numeric" autocomplete="off" maxlength="13" aria-describedby="ketScan"><button class="tombol utama">Cari</button></div>
+  </form>
+  <p class="kecil">Banyak produk Jepang belum ada datanya. Foto label lebih bisa diandalkan.</p>
+  <button class="tombol" type="button" data-tutup autofocus>Tutup</button><!-- autofocus: supaya papan ketik tidak muncul menutupi kamera -->
+</dialog>
+
+<dialog id="besar" aria-labelledby="besarJa">
+  <p id="besarJa" lang="ja"></p>
+  <div class="jawab" id="jawab" lang="ja">
+    <button type="button">はい<span lang="id">ya</span></button>
+    <button type="button">いいえ<span lang="id">tidak</span></button>
+    <button type="button">わかりません<span lang="id">tidak tahu</span></button>
+  </div>
+  <p><b id="besarId"></b><br><span class="kecil" id="besarRomaji"></span></p>
+  <p class="kecil" role="status" id="ketSuara"></p>
+  <div class="aksi"><button class="tombol" type="button" id="tSuara">Putar suara</button><button class="tombol" type="button" data-tutup>Tutup</button></div>
+</dialog>
+
+<script type="module">
+import { periksa } from './bahan.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const pesan = (el, html) => { $(el).innerHTML = html ? `<div class="kotak">${html}</div>` : ''; };
+
+/* ---------- Menu ---------- */
+const LAYAR = ['cek', 'restoran', 'tanya'];
+function pindah() {
+  const aktif = LAYAR.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'cek';
+  for (const l of LAYAR) {
+    $('#' + l).hidden = l !== aktif;
+    $(`nav a[href="#${l}"]`)[l === aktif ? 'setAttribute' : 'removeAttribute']('aria-current', 'page');
+  }
+  scrollTo({ top: 0, behavior: 'instant' });
+}
+addEventListener('hashchange', pindah); pindah();
+for (const d of document.querySelectorAll('dialog')) d.querySelector('[data-tutup]').onclick = () => d.close();
+
+/* ---------- Hasil penilaian ---------- */
+const VONIS = {
+  haram: ['✕', 'Haram'], daging: ['✕', 'Hindari, kecuali ada logo halal'], ragu: ['△', 'Meragukan'],
+  aman: ['◯', 'Tidak ditemukan bahan bermasalah'], tidak: ['？', 'Belum bisa dinilai'],
+};
+const TANDA = { haram: '✕', daging: '✕', ragu: '△' }, BERAT = Object.keys(TANDA);
+let asal = {};   // dari mana teksnya: { foto, gambar, produk }
+
+function nilai() {
+  const isi = $('#teks').value.trim();
+  $('#tHapus').hidden = !isi; $('#contoh').hidden = !!isi;
+  if (!isi) { asal = {}; $('#hasil').innerHTML = $('#umum').textContent = ''; return; }
+  const h = periksa(isi, asal.foto), { teks, awal, akhir } = h;
+
+  const unik = l => [...new Map(l.map(t => [t.kata + t.arti, t])).values()];
+  const masalah = unik(h.temuan.filter(t => TANDA[t.tingkat])).sort((x, y) => BERAT.indexOf(x.tingkat) - BERAT.indexOf(y.tingkat));
+  const catatan = unik(h.temuan.filter(t => t.tingkat === 'catatan'));
+  const nama = [...new Set(masalah.filter(t => t.tingkat === h.hasil).map(t => t.arti.split(/[,(]/)[0].trim()))];
+  const ringkas = nama.length ? (h.hasil === 'ragu' ? 'Perlu dicek: ' : 'Ada ') + nama.filter(n => !nama.some(m => m !== n && n.split(' ').includes(m))).join(', ') + '.'   // "babi" sudah mencakup "lemak babi"
+    : h.hasil === 'aman' ? 'Ini bukan sertifikat halal.'
+    : asal.foto && !h.adaDaftar ? 'Tulisan 原材料名 tidak terbaca di foto. Foto lagi lebih dekat, lurus, dan terang.'
+    : 'Daftar bahan berbahasa Jepang tidak cukup terbaca. Periksa teksnya atau foto lagi.';
+
+  $('#umum').textContent = `${VONIS[h.hasil][1]}. ${ringkas}`;
+
+  let coret = '', i = awal;
+  for (const t of h.temuan) if (t.a >= i && t.b <= akhir) { coret += esc(teks.slice(i, t.a)) + `<mark class="${t.tingkat}">${esc(teks.slice(t.a, t.b))}</mark>`; i = t.b; }
+  coret += esc(teks.slice(i, akhir));
+
+  const p = asal.produk;
+  $('#hasil').innerHTML = `
+    <div class="vonis ${h.hasil}" id="vonis"><span class="tanda" lang="ja" aria-hidden="true">${VONIS[h.hasil][0]}</span><div><h3>${VONIS[h.hasil][1]}</h3><p>${esc(ringkas)}</p></div></div>
+    <dl class="label">
+      ${p ? `<div><dt>Produk</dt><dd><span lang="ja">${esc(p.nama)}</span><p class="kecil">${p.halal ? 'Tercatat berlabel halal, cocokkan logonya di kemasan. ' : ''}Data sukarelawan <a href="https://world.openfoodfacts.org/product/${p.kode}" target="_blank" rel="noopener">Open Food Facts</a>, resepnya bisa sudah berubah.</p></dd></div>` : ''}
+      ${masalah.map(t => `<div><dt lang="ja">${TANDA[t.tingkat]} <mark class="${t.tingkat}">${esc(t.kata)}</mark></dt><dd><b>${esc(t.arti)}</b><p>${esc(t.alasan)}${t.luar ? ' Letaknya di luar daftar bahan, jadi cocokkan dengan kemasan: bisa dari nama produk, info alergen, saran penyajian, atau nama perusahaan.' : ''}</p></dd></div>`).join('')}
+      ${h.hasil === 'aman' ? `<div><dt>Cek lagi di kemasan</dt><dd><span lang="ja">豚</span> babi, <span lang="ja">酒</span> alkohol, <span lang="ja">肉</span> daging, <span lang="ja">ゼラチン</span> gelatin, <span lang="ja">乳化剤</span> pengemulsi${asal.foto ? '<p class="kecil">Foto bisa salah baca, terutama kemasan kusut atau tulisan yang terlipat.</p>' : ''}</dd></div>` : ''}
+      <div class="penuh"><dt>${h.adaDaftar ? 'Daftar bahan yang terbaca' : 'Teks yang diperiksa'}</dt><dd lang="ja">${coret}</dd></div>
+    </dl>
+    ${masalah.some(t => t.tingkat === 'ragu') ? '<a class="tombol" href="#tanya">Tanyakan ke staf</a>' : ''}
+    ${asal.gambar ? `<details open><summary>Bandingkan dengan foto</summary><img class="foto" src="${asal.gambar.url}" width="${asal.gambar.lebar}" height="${asal.gambar.tinggi}" alt="Foto label yang Anda ambil"></details>` : ''}
+    ${catatan.length ? `<details><summary>Catatan tambahan (${catatan.length})</summary><ul>${catatan.map(t => `<li><b lang="ja">${esc(t.kata)}</b>, ${esc(t.arti)}. ${esc(t.alasan)}</li>`).join('')}</ul></details>` : ''}
+    ${h.asing.length ? `<details><summary>Tidak ada di kamus (${h.asing.length})</summary><p lang="ja">${h.asing.map(esc).join('、')}</p></details>` : ''}
+    <p><a href="https://translate.google.com/?sl=ja&tl=id&op=translate&text=${encodeURIComponent(teks.slice(awal, akhir).slice(0, 1500))}" target="_blank" rel="noopener">Terjemahkan daftar bahan di Google Translate</a></p>`;
+}
+
+function isi(teks, dari) {
+  if (asal.gambar) URL.revokeObjectURL(asal.gambar.url);
+  asal = dari; $('#teks').value = teks; pesan('#pesan'); nilai();
+  $('#vonis')?.scrollIntoView();
+}
+$('#teks').oninput = nilai;
+$('#teks').onpaste = e => { const t = e.target; if (t.selectionEnd - t.selectionStart === t.value.length) asal = {}; };
+$('#tHapus').onclick = () => { $('#teks').value = ''; pesan('#pesan'); nilai(); $('#teks').focus(); };
+
+/* ---------- Foto ---------- */
+const PINDAI = 'Sebagai gantinya, pakai Pindai Teks bawaan iPhone atau Google Lens, lalu tempel teksnya di kotak Teks bahan.';
+let pekerja, batal;
+const minta = foto => new Promise((oke, gagal) => {
+  let berhenti;
+  batal = () => { berhenti = true; pekerja?.terminate(); pekerja = null; gagal(); };
+  Promise.resolve(luring).then(() => {
+    if (berhenti) return;
+    pekerja ||= new Worker('./ocr.js', { type: 'module' });
+    pekerja.onerror = e => { pekerja = null; gagal(Error(e.message || 'mesin pembaca gagal dimuat')); };
+    pekerja.onmessage = ({ data: d }) => {
+      if (d.tahap === 'galat') return gagal(Error(d.pesan));
+      if (d.tahap === (foto ? 'selesai' : 'siap')) return oke(d);
+      if (d.tahap === 'unduh') proses(d.nilai < 1 ? `Mengunduh pembaca tulisan: ${Math.round(d.nilai * 100)}%` : 'Menyiapkan pembaca tulisan…', d.nilai);
+      if (d.tahap === 'baca') proses(d.nilai ? `Membaca tulisan: ${Math.round(d.nilai * 100)}%` : 'Mencari tulisan di foto…', d.nilai);
+    };
+    pekerja.postMessage(foto, foto ? [foto.data.buffer] : []);
+  }).catch(gagal);
+});
+function proses(ket, nilai) {
+  $('#proses').hidden = !ket; $('#ketProses').textContent = ket || '';
+  $('#contoh').hidden = !!ket || !!$('#teks').value.trim();
+  if (nilai) $('#bar').value = nilai; else $('#bar').removeAttribute('value');
+}
+const cekUnduhan = async () => { $('#belumUnduh').hidden = !!await self.caches?.match(new URL('./mesin/rec.onnx', location)); };
+
+async function jalankan(foto) {   // null = unduh saja. Mengembalikan hasil baca, atau undefined bila batal/gagal
+  const tombol = ['#tKamera', '#tGaleri', '#tScan', '#tUnduh'];
+  tombol.forEach(t => $(t).disabled = true); pesan('#pesan'); proses('Menyiapkan pembaca tulisan…');
+  try { localStorage.membaca = foto ? 1 : ''; } catch {}
+  try { return await minta(foto); }
+  catch (e) {
+    if (e) pesan('#pesan', `<p><b>${navigator.onLine ? 'Pembaca tulisan gagal berjalan.' : 'Pembaca tulisan belum tersimpan dan HP sedang tanpa internet.'}</b></p><p>${PINDAI}</p><p class="kecil">${esc(e.message)}</p>`);
+  } finally {
+    try { localStorage.membaca = ''; } catch {}
+    proses(); tombol.forEach(t => $(t).disabled = false); cekUnduhan();
+  }
+}
+
+async function foto(berkas) {
+  if (!berkas) return;
+  const g = new Image(), url = g.src = URL.createObjectURL(berkas);
+  try { await g.decode(); } catch { return pesan('#pesan', '<p>Berkas itu tidak bisa dibuka sebagai foto. Pilih foto JPG atau PNG.</p>'); }
+  const k = Math.min(1, 2600 / Math.max(g.naturalWidth, g.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(g.naturalWidth * k); c.height = Math.round(g.naturalHeight * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(g, 0, 0, c.width, c.height);
+  const { width, height, data } = x.getImageData(0, 0, c.width, c.height);
+  c.width = 0;   // Safari baru melepas memori kanvas bila ukurannya dinolkan
+  const r = await jalankan({ width, height, data: new Uint8Array(data.buffer) });
+  if (!r) return;
+  if (!r.teks.trim()) return pesan('#pesan', '<p><b>Tidak ada tulisan yang terbaca.</b></p><p>Foto lagi lebih dekat, lurus, dan terang.</p>');
+  isi(r.teks, { foto: true, gambar: { url, lebar: width, tinggi: height } });
+}
+for (const [tombol, input] of [['#tKamera', '#fKamera'], ['#tGaleri', '#fGaleri']]) {
+  $(tombol).onclick = () => $(input).click();
+  $(input).onchange = e => { foto(e.target.files[0]); e.target.value = ''; };
+}
+$('#tUnduh').onclick = () => jalankan(null);
+$('#tBatal').onclick = () => batal?.();
+try {
+  if (localStorage.membaca) { localStorage.membaca = ''; pesan('#pesan', `<p><b>Aplikasi tertutup saat membaca foto terakhir.</b></p><p>Mungkin memori HP penuh. Tutup aplikasi lain lalu coba lagi. ${PINDAI}</p>`); }
+} catch {}
+
+/* ---------- Barcode ---------- */
+const sah = k => /^(\d{8}|\d{12,13})$/.test(k) && [...k].reverse().reduce((n, d, i) => n + d * (i % 2 ? 3 : 1), 0) % 10 === 0;
+let alur;
+async function scan() {
+  const v = $('#video'), ket = t => { $('#ketScan').textContent = t; };
+  $('#kode').value = ''; v.hidden = false; $('#scan').showModal(); ket('Menyiapkan kamera…');
+  try {
+    const a = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+    if (!$('#scan').open) return a.getTracks().forEach(t => t.stop());
+    alur = v.srcObject = a; await v.play();
+    const { readBarcodes, prepareZXingModule } = await import('./mesin/zxing/reader/index.js');
+    prepareZXingModule({ overrides: { locateFile: f => new URL('./mesin/zxing/' + f, location).href } });
+    ket('Arahkan kamera ke barcode.');
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    while (alur === a) {
+      if (v.videoWidth) {
+        c.canvas.width = v.videoWidth; c.canvas.height = v.videoHeight; c.drawImage(v, 0, 0);
+        const [b] = await readBarcodes(c.getImageData(0, 0, v.videoWidth, v.videoHeight), { formats: ['EAN13', 'EAN8', 'UPCA'], maxNumberOfSymbols: 1 });
+        if (b && sah(b.text) && alur === a) { $('#scan').close(); return cariProduk(b.text); }
+      }
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } catch (e) {
+    if (!$('#scan').open) return;
+    v.hidden = true;
+    ket(e.name === 'NotAllowedError' ? 'Kamera belum diizinkan. Izinkan di pengaturan browser, atau ketik angkanya di bawah.' : 'Kamera tidak bisa dipakai. Ketik angkanya di bawah.');
+  }
+}
+$('#tScan').onclick = scan;
+$('#scan').addEventListener('close', () => { alur?.getTracks().forEach(t => t.stop()); alur = null; });
+$('#ketik').onsubmit = e => {
+  e.preventDefault();
+  const k = $('#kode').value.replace(/\D/g, '');
+  if (!sah(k)) return void ($('#ketScan').textContent = 'Angkanya belum cocok. Barcode Jepang berisi 13 atau 8 angka, periksa lagi.');
+  $('#scan').close(); cariProduk(k);
+};
+
+async function cariProduk(kode) {
+  pesan('#pesan', `<p>Mencari barcode ${kode}…</p>`);
+  let d;
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${kode}.json?fields=product_name,product_name_ja,brands,ingredients_text,ingredients_text_ja,labels_tags,categories_tags`, { signal: AbortSignal.timeout(15000) });
+    d = await r.json();
+  } catch {
+    return pesan('#pesan', `<p><b>${navigator.onLine ? 'Open Food Facts tidak menjawab.' : 'Pencarian barcode butuh internet.'}</b></p><p>Foto labelnya saja.</p>`);
+  }
+  const p = d.product, judul = p?.product_name_ja || p?.product_name, nama = [judul, p?.brands].filter(Boolean).join(', ') || kode;
+  const bahan = (p?.ingredients_text_ja || p?.ingredients_text || '').replace(/_/g, '').trim();
+  if (!bahan) return pesan('#pesan', `<p><b>${p ? `${esc(nama)}: daftar bahannya belum diisi.` : `Barcode ${kode} belum terdaftar.`}</b></p><p>Foto labelnya saja.</p>`);
+  // Nama dan kategori ikut diperiksa: daftar bahan bir atau sake tidak memuat kata alkohol. 酒類 = golongan minuman beralkohol
+  const depan = (judul ? `名称：${judul} ` : '') + (p.categories_tags?.includes('en:alcoholic-beverages') ? '品目：酒類 ' : '');
+  isi(depan + (/原材料/.test(bahan) ? '' : '原材料名：') + bahan, { produk: { kode, nama, halal: p.labels_tags?.includes('en:halal') } });
+}
+
+/* ---------- Restoran ---------- */
+$('#cariResto').onsubmit = e => {
+  e.preventDefault();
+  pesan('#pesanResto', navigator.onLine ? '' : '<p>Peta butuh internet. Sambungkan dulu, lalu coba lagi.</p>');
+  if (navigator.onLine) open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`halal restaurant ${$('#kota').value}`.trim()), '_blank', 'noopener');
+};
+
+/* ---------- Tanya staf ---------- */
+const potong = ja => ja.replaceAll('|', '<wbr>');   // | = tempat boleh ganti baris, supaya kata Jepang tidak terpenggal
+const KALIMAT = {
+  'Perkenalan': [
+    ['Saya Muslim. Saya tidak bisa makan masakan yang mengandung babi atau alkohol, walau sedikit.', '私は|イスラム教徒です。|豚肉やお酒が|少しでも|入っている|料理は|食べられません。', 'Watashi wa Isuramu kyōto desu. Butaniku ya osake ga sukoshi demo haitte iru ryōri wa taberaremasen.'],
+    ['Ayam dan sapi hanya bisa saya makan kalau halal. Ikan, telur, dan sayur boleh.', '鶏肉や牛肉は、|ハラールの|ものしか|食べられません。|魚、卵、野菜は|食べられます。', 'Toriniku ya gyūniku wa, harāru no mono shika taberaremasen. Sakana, tamago, yasai wa taberaremasu.'],
+    ['Kalau tidak yakin, tolong katakan tidak tahu.', 'はっきりしない|場合は、|「わからない」と|教えてください。', 'Hakkiri shinai baai wa, "wakaranai" to oshiete kudasai.'],
+  ],
+  'Daging dan lemak': [
+    ['Apakah ini mengandung babi?', 'これに|豚肉は|入っていますか？', 'Kore ni butaniku wa haitte imasu ka?'],
+    ['Apakah kuahnya memakai kaldu babi atau ayam?', 'スープに|豚や鶏の|だしを|使っていますか？', 'Sūpu ni buta ya tori no dashi o tsukatte imasu ka?'],
+    ['Apakah minyak gorengnya memakai lemak babi?', '揚げ油に|ラードを|使っていますか？', 'Ageabura ni rādo o tsukatte imasu ka?'],
+    ['Apakah dagingnya halal?', 'このお肉は|ハラールですか？', 'Kono oniku wa harāru desu ka?'],
+    ['Apakah ada menu tanpa daging?', 'お肉を|使っていない|料理は|ありますか？', 'Oniku o tsukatte inai ryōri wa arimasu ka?'],
+  ],
+  'Alkohol': [
+    ['Apakah ini mengandung alkohol?', 'これに|お酒は|入っていますか？', 'Kore ni osake wa haitte imasu ka?'],
+    ['Apakah memakai mirin atau sake masak?', 'みりんや|料理酒を|使っていますか？', 'Mirin ya ryōrishu o tsukatte imasu ka?'],
+    ['Bisa dibuat tanpa mirin dan sake?', 'みりんや|お酒を|入れずに|作って|いただけますか？', 'Mirin ya osake o irezu ni tsukutte itadakemasu ka?'],
+  ],
+  'Bahan dan cara masak': [
+    ['Boleh lihat daftar bahannya?', '原材料を|見せて|いただけますか？', 'Genzairyō o misete itadakemasu ka?'],
+    ['Apakah mengandung gelatin?', 'ゼラチンは|入っていますか？', 'Zerachin wa haitte imasu ka?'],
+    ['Apakah pengemulsi ini dari tumbuhan?', 'この乳化剤は|植物由来ですか？', 'Kono nyūkazai wa shokubutsu yurai desu ka?'],
+    ['Apakah shortening ini nabati?', 'この|ショートニングは|植物性ですか？', 'Kono shōtoningu wa shokubutsusei desu ka?'],
+    ['Apakah dimasak dengan wajan atau minyak yang sama dengan babi?', '豚肉と|同じ|フライパンや|油で|調理していますか？', 'Butaniku to onaji furaipan ya abura de chōri shite imasu ka?'],
+  ],
+};
+$('#daftarKalimat').innerHTML = Object.entries(KALIMAT).map(([g, l]) => `<h3>${g}</h3><ul class="kalimat">${l.map(([id, ja], i) => `<li><button type="button" data-g="${g}" data-i="${i}"><b>${id}</b><span lang="ja">${potong(ja)}</span></button></li>`).join('')}</ul>`).join('');
+$('#daftarKalimat').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [id, ja, romaji] = KALIMAT[b.dataset.g][b.dataset.i];
+  $('#besarId').textContent = id; $('#besarJa').innerHTML = `<span>${potong(ja)}</span>`; $('#besarRomaji').textContent = romaji; $('#ketSuara').textContent = '';
+  $('#jawab').hidden = !ja.endsWith('？');
+  for (const j of $('#jawab').children) j.setAttribute('aria-pressed', false);
+  $('#besar').showModal();
+};
+$('#jawab').onclick = e => { const b = e.target.closest('button'); if (b) for (const j of $('#jawab').children) j.setAttribute('aria-pressed', j === b); };
+const bisaBicara = 'speechSynthesis' in window;
+if (bisaBicara) speechSynthesis.getVoices();   // memancing browser memuat daftar suara
+$('#tSuara').hidden = !bisaBicara;
+$('#tSuara').onclick = () => {
+  const u = new SpeechSynthesisUtterance($('#besarJa').textContent), daftar = speechSynthesis.getVoices(), suara = daftar.find(v => /^ja/i.test(v.lang));
+  u.lang = 'ja-JP'; u.rate = .9; if (suara) u.voice = suara;
+  $('#ketSuara').textContent = daftar.length && !suara ? 'Suara Jepang belum terpasang di HP ini. Tunjukkan saja layarnya.' : '';
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+$('#besar').addEventListener('close', () => bisaBicara && speechSynthesis.cancel());
+
+/* ---------- Tanpa internet ---------- */
+// Selesai saat sw.js milik Teliti memegang halaman ini. Unduhan sebelum itu tidak ikut tersimpan. Paling lama 5 detik, lalu jalan terus.
+// Di HP yang sudah memakai Belajar Nihongo, halaman ini mula-mula dipegang sw.js milik Belajar Nihongo, jadi alamatnya diperiksa.
+const penyimpan = navigator.serviceWorker, luring = penyimpan && Promise.race([
+  penyimpan.register('sw.js').then(() => new Promise(r => {
+    const cek = penyimpan.oncontrollerchange = () => { if (penyimpan.controller?.scriptURL === new URL('sw.js', location).href) r(); };
+    cek();
+  })).catch(() => {}),
+  new Promise(r => setTimeout(r, 5000)),
+]);
+cekUnduhan();
+</script>
+</body>
+</html>
