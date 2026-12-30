@@ -2,7 +2,7 @@
  "name": "Belajar Nihongo",
  "short_name": "Nihongo",
  "start_url": "./index.html",
- "scope": "./",
+ "scope": "./index.html",
  "display": "standalone",
  "background_color": "#f6f3ec",
  "theme_color": "#c8402a",
