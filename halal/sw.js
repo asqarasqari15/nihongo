@@ -1,6 +1,6 @@
 // Setelah dibuka sekali, aplikasi berjalan tanpa internet. Isi mesin/ (pembaca tulisan, 17 MB) disimpan saat pertama
 // dipakai dan tidak diunduh ulang saat aplikasi diperbarui. Naikkan APP bila berkas aplikasi berubah, MESIN bila mesin/ berubah.
-const APP = 'halal-app-v1', MESIN = 'halal-mesin-v1';
+const APP = 'halal-app-v2', MESIN = 'halal-mesin-v1';
 const BERKAS = ['./', './index.html', './bahan.js', './baca.js', './ocr.js', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(APP)
   .then(c => c.addAll(BERKAS.map(f => new Request(f, { cache: 'no-cache' }))))   // GitHub Pages menyuruh browser menahan berkas lama 10 menit

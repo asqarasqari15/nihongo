@@ -331,7 +331,7 @@ function proses(ket, nilai) {
   $('#contoh').hidden = !!ket || !!$('#teks').value.trim();
   if (nilai) $('#bar').value = nilai; else $('#bar').removeAttribute('value');
 }
-const cekUnduhan = async () => { $('#belumUnduh').hidden = !!await self.caches?.match(new URL('./mesin/rec.onnx', location)); };
+const cekUnduhan = async () => { $('#belumUnduh').hidden = !!await self.caches?.match(new URL('./mesin/rec.onnx', location)).catch(() => {}); };
 
 async function jalankan(foto) {   // null = unduh saja. Mengembalikan hasil baca, atau undefined bila batal/gagal
   const tombol = ['#tKamera', '#tGaleri', '#tScan', '#tUnduh'];
@@ -342,7 +342,8 @@ async function jalankan(foto) {   // null = unduh saja. Mengembalikan hasil baca
     if (e) pesan('#pesan', `<p><b>${navigator.onLine ? 'Pembaca tulisan gagal berjalan.' : 'Pembaca tulisan belum tersimpan dan HP sedang tanpa internet.'}</b></p><p>${PINDAI}</p><p class="kecil">${esc(e.message)}</p>`);
   } finally {
     try { localStorage.membaca = ''; } catch {}
-    proses(); tombol.forEach(t => $(t).disabled = false); cekUnduhan();
+    await cekUnduhan();   // Harus sebelum hasil tampil: bila catatan unduhan hilang belakangan, guliran Safari melewati putusannya
+    proses(); tombol.forEach(t => $(t).disabled = false);
   }
 }
 
